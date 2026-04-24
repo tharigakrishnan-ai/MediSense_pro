@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}MediSense Pro — Results{% endblock %}
+{% block head %}
+<style>
+.result-hero{background:var(--ink);padding:2rem 1.5rem 2rem;}
+.rh{max-width:1100px;margin:0 auto;}
+.r-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);color:#ff7675;border:1px solid rgba(214,48,49,.3);padding:4px 12px;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:.75rem;}
+.r-title{font-family:'Syne',sans-serif;font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;color:#fff;line-height:1.1;margin-bottom:.4rem;}
+.r-title em{color:#ff7675;font-style:normal;}
+.r-meta{font-size:.8rem;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.3rem;}
+.sev{padding:3px 10px;border-radius:20px;font-size:.67rem;font-weight:700;text-transform:uppercase;}
+.sev-High{background:rgba(214,48,49,.25);color:#ff8a80;}
+.sev-Medium{background:rgba(230,81,0,.2);color:#ffcc80;}
+.sev-Low{background:rgba(0,137,123,.2);color:#80cbc4;}
+.emergency{background:#fff0ef;border:1.5px solid rgba(214,48,49,.35);border-radius:var(--radius);padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:12px;margin-bottom:1.25rem;}
+.em-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px;}
+.em-text{font-size:.84rem;color:var(--red);font-weight:500;line-height:1.5;}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:1.5rem;}
+.qcard{background:var(--surface);border-radius:12px;padding:.85rem 1rem;border:1px solid rgba(0,0,0,.05);box-shadow:var(--shadow);}
+.ql{font-size:.63rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;}
+.qv{font-size:.87rem;font-weight:600;color:var(--ink);line-height:1.4;}
+.qcard.red .ql{color:var(--red);}.qcard.red .qv{color:var(--red);}
+.qcard.teal .ql{color:var(--teal);}
+.sym-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem;}
+.s-tag{background:var(--surface2);border-radius:20px;padding:4px 10px;font-size:.75rem;color:var(--ink2);}
+.doctors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px;margin-bottom:1.5rem;}
+.doc-card{background:var(--surface);border-radius:var(--radius);border:1px solid rgba(0,0,0,.05);box-shadow:var(--shadow);overflow:hidden;transition:transform .18s,box-shadow .18s;}
+.doc-card:hover{transform:translateY(-2px);box-shadow:var(--shadow2);}
+.dh{background:var(--ink);padding:.85rem 1.1rem;display:flex;align-items:center;gap:10px;}
+.dav{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;color:#fff;flex-shrink:0;font-family:'Syne',sans-serif;}
+.dn{font-weight:600;color:#fff;font-size:.88rem;line-height:1.3;}
+.dsp{font-size:.7rem;color:rgba(255,255,255,.5);margin-top:2px;}
+.db{padding:.85rem 1.1rem;}
+.dr{display:flex;gap:7px;margin-bottom:.5rem;}.dr:last-child{margin-bottom:0;}
+.di{width:18px;flex-shrink:0;font-size:.78rem;margin-top:2px;color:var(--ink3);}
+.dt{font-size:.78rem;color:var(--ink2);line-height:1.4;}
+.dt strong{color:var(--ink);font-weight:600;}
+.avail-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;margin-top:4px;}
+.dact{display:flex;gap:6px;padding:.7rem 1.1rem;border-top:1px solid #f0ece4;flex-wrap:wrap;}
+.hosps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:1.5rem;}
+.hosp-card{background:var(--surface);border-radius:var(--radius);border:1px solid rgba(0,0,0,.05);box-shadow:var(--shadow);padding:1rem 1.1rem;}
+.hosp-name{font-weight:600;font-size:.9rem;margin-bottom:.4rem;}
+.hosp-row{display:flex;gap:7px;align-items:flex-start;margin-bottom:.35rem;font-size:.75rem;color:var(--ink2);}
+.hosp-icon{color:var(--ink3);flex-shrink:0;margin-top:1px;}
+.hosp-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:.6rem;}
+.hb{padding:2px 8px;border-radius:8px;font-size:.65rem;font-weight:600;}
+.hb-em{background:#fee2e2;color:#991b1b;}
+.hb-gov{background:#dbeafe;color:#1e40af;}
+.hb-priv{background:#d1fae5;color:#065f46;}
+</style>
+{% endblock %}
+{% block body %}
+<div class="result-hero">
+  <div class="rh">
+    <div class="r-badge">🩺 AI Prediction Result</div>
+    <div class="r-title">{{ info.emoji }} Likely: <em>{{ prediction }}</em></div>
+    <div class="r-meta">
+      {% if patient_name %}<span>👤 {{ patient_name }}</span>{% endif %}
+      {% if age %}<span>· {{ age }} yrs</span>{% endif %}
+      {% if gender %}<span>· {{ gender }}</span>{% endif %}
+      {% if city %}<span>· 📍 {{ city }}</span>{% endif %}
+      <span class="sev sev-{{ info.severity }}">{{ info.severity }} severity</span>
+      <span class="pill pill-teal">{{ info.cat }}</span>
+    </div>
+  </div>
+</div>
+<div class="page-wrap">
+  {% if chest_pain == '1' or prediction in ['Heart Disease','Stroke','Septicemia','Appendicitis','Anaphylaxis','Heat Stroke','Rabies','Meningitis'] %}
+  <div class="emergency">
+    <div class="em-icon">🚨</div>
+    <div class="em-text">
+      <strong>Emergency Alert:</strong> Your symptoms may indicate a serious condition requiring immediate medical attention.
+      Please call <strong>108</strong> (Ambulance) or go to the nearest emergency room immediately. Do not delay.
+      <a href="tel:108" class="btn btn-sos btn-sm" style="margin-top:8px;display:inline-flex;">🚨 Call 108 Now</a>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if symptom_list %}
+  <div class="sh">Symptoms Analysed</div>
+  <div class="sym-tags" style="margin-bottom:1.25rem;">
+    {% for s in symptom_list %}
+    <div class="s-tag">{{ s }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="sh">Condition Summary</div>
+  <div class="qgrid">
+    <div class="qcard red"><div class="ql">Diagnosis</div><div class="qv">{{ prediction }}</div></div>
+    <div class="qcard"><div class="ql">Medicine</div><div class="qv">{{ info.medicine }}</div></div>
+    <div class="qcard"><div class="ql">Specialist</div><div class="qv">{{ info.specialist }}</div></div>
+    <div class="qcard teal"><div class="ql">Diet Advice</div><div class="qv">{{ info.diet }}</div></div>
+    <div class="qcard"><div class="ql">Precautions</div><div class="qv">{{ info.precautions }}</div></div>
+  </div>
+
+  {% if doctors %}
+  <div class="sh">Specialist Doctors{% if city %} in {{ city }}{% endif %}</div>
+  <div class="doctors-grid">
+    {% for doc in doctors %}
+    <div class="doc-card">
+      <div class="dh">
+        <div class="dav">{{ doc.initials }}</div>
+        <div><div class="dn">{{ doc.name }}</div><div class="dsp">{{ doc.get('qualifications','') or info.specialist }}</div></div>
+      </div>
+      <div class="db">
+        <div class="dr"><span class="di">🏥</span><div class="dt"><strong>{{ doc.hospital }}</strong></div></div>
+        <div class="dr"><span class="di">📞</span><div class="dt">{{ doc.phone }}</div></div>
+        <div class="dr"><div class="avail-dot"></div><div class="dt">{{ doc.get('available','Mon-Sat 9am-5pm') }}</div></div>
+        <div class="dr"><span class="di">⭐</span><div class="dt">{{ doc.get('rating','4.5') }} · {{ doc.get('exp','—') }}</div></div>
+      </div>
+      <div class="dact">
+        <a href="tel:{{ doc.phone }}" class="btn btn-teal btn-sm">📞 Call</a>
+        {% if doc.get('whatsapp') %}
+        <a href="https://wa.me/{{ doc.whatsapp }}?text=Hello%20Doctor%2C%20I%20need%20an%20appointment.%20I%20was%20predicted%20with%20{{ prediction|urlencode }}." target="_blank" class="btn btn-wa btn-sm">💬 WhatsApp</a>
+        {% endif %}
+        <a href="https://maps.google.com/?q={{ doc.hospital }}+{{ city }}" target="_blank" class="btn btn-outline btn-sm">🗺 Map</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if hospitals %}
+  <div class="sh">Nearby Hospitals{% if city %} in {{ city }}{% endif %}</div>
+  <div class="hosps-grid">
+    {% for h in hospitals %}
+    <div class="hosp-card">
+      <div class="hosp-name">{{ h.name }}</div>
+      <div class="hosp-row"><span class="hosp-icon">📍</span>{{ h.address }}</div>
+      <div class="hosp-row"><span class="hosp-icon">📞</span>{{ h.phone }}</div>
+      <div class="hosp-row"><span class="hosp-icon">🛏</span>{{ h.beds }} beds · ⭐ {{ h.rating }}</div>
+      <div class="hosp-badges">
+        {% if h.emergency %}<span class="hb hb-em">24/7 Emergency</span>{% endif %}
+        {% if 'Government' in h.type %}<span class="hb hb-gov">Govt</span>{% else %}<span class="hb hb-priv">Private</span>{% endif %}
+        <span class="hb" style="background:var(--surface2);color:var(--ink3);">{{ h.type }}</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:.75rem;">
+        <a href="tel:{{ h.phone }}" class="btn btn-teal btn-sm">📞 Call</a>
+        {% if h.get('whatsapp') %}
+        <a href="https://wa.me/{{ h.whatsapp }}" target="_blank" class="btn btn-wa btn-sm">💬 WA</a>
+        {% endif %}
+        <a href="https://maps.google.com/?q={{ h.name }}+{{ h.address }}" target="_blank" class="btn btn-outline btn-sm">🗺</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="sh">Actions</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="/check" class="btn btn-primary">← Check Again</a>
+    <a href="/doctors?city={{ city }}&specialty={{ info.specialist|urlencode }}" class="btn btn-outline">All {{ info.specialist }}s →</a>
+    <a href="/hospitals?city={{ city }}" class="btn btn-outline">All Hospitals →</a>
+    <a href="/reminder" class="btn btn-outline">💊 Set Reminders</a>
+    <a href="/encyclopedia?search={{ prediction|urlencode }}" class="btn btn-outline">📖 Learn More</a>
+    {% if prediction in ['Heart Disease','Stroke','Appendicitis','Anaphylaxis','Septicemia'] %}
+    <a href="tel:108" class="btn btn-sos">🚨 SOS — 108</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

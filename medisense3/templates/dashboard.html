@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}MediSense Pro — Dashboard{% endblock %}
+{% block head %}
+<style>
+.hero-bar{background:var(--ink);padding:2rem 1.5rem 2.5rem;position:relative;overflow:hidden;}
+.hero-bar::before{content:'';position:absolute;top:-120px;right:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(214,48,49,.18) 0%,transparent 70%);pointer-events:none;}
+.hero-inner{max-width:1100px;margin:0 auto;position:relative;}
+.greeting{font-family:'Syne',sans-serif;font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:700;color:#fff;margin-bottom:.3rem;}
+.greeting em{color:#ff7675;font-style:normal;}
+.g-sub{color:rgba(255,255,255,.4);font-size:.88rem;margin-bottom:1.5rem;}
+.stat-strip{display:flex;gap:10px;flex-wrap:wrap;}
+.stat-chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:.6rem 1rem;text-align:center;min-width:100px;}
+.stat-chip .val{font-size:1.5rem;font-weight:700;color:#fff;font-family:'Syne',sans-serif;line-height:1;}
+.stat-chip .lbl{font-size:.65rem;color:rgba(255,255,255,.4);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;}
+.action-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:1.75rem;}
+.ac{padding:1.25rem;border-radius:var(--radius);border:1px solid rgba(0,0,0,.05);display:flex;flex-direction:column;gap:.5rem;cursor:pointer;transition:transform .18s,box-shadow .18s;text-decoration:none;color:inherit;}
+.ac:hover{transform:translateY(-2px);box-shadow:var(--shadow2);}
+.ac-icon{font-size:1.4rem;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.ac-title{font-size:.9rem;font-weight:600;color:var(--ink);}
+.ac-desc{font-size:.73rem;color:var(--ink3);line-height:1.5;}
+.hist-row{background:var(--surface);border-radius:12px;border:1px solid rgba(0,0,0,.05);padding:.7rem .95rem;display:flex;align-items:center;gap:12px;margin-bottom:7px;}
+.hist-icon{width:34px;height:34px;border-radius:9px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.hist-info{flex:1;min-width:0;}
+.hist-title{font-size:.87rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hist-sub{font-size:.7rem;color:var(--ink3);margin-top:1px;}
+.tip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.tip-card{background:var(--surface);border-radius:12px;padding:.9rem 1rem;border:1px solid rgba(0,0,0,.04);font-size:.8rem;color:var(--ink2);line-height:1.55;}
+.tip-card strong{display:block;font-weight:600;font-size:.85rem;margin-bottom:.3rem;}
+.alert-banner{background:var(--red3);border:1px solid rgba(214,48,49,.2);border-radius:12px;padding:.85rem 1rem;display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;}
+.alert-text{font-size:.82rem;color:var(--red);font-weight:500;}
+</style>
+{% endblock %}
+{% block body %}
+<div class="hero-bar">
+  <div class="hero-inner">
+    <div class="greeting">Hello, <em>{{ username }}</em> 👋</div>
+    <div class="g-sub">Your AI-powered health companion. What do you need today?</div>
+    <div class="stat-strip">
+      <div class="stat-chip"><div class="val">{{ history|length }}</div><div class="lbl">Checks Done</div></div>
+      <div class="stat-chip"><div class="val">100+</div><div class="lbl">Diseases</div></div>
+      <div class="stat-chip"><div class="val">{{ cities|length }}</div><div class="lbl">Cities</div></div>
+      <div class="stat-chip"><div class="val">200+</div><div class="lbl">Hospitals</div></div>
+      <div class="stat-chip"><div class="val">1000+</div><div class="lbl">Doctors</div></div>
+    </div>
+  </div>
+</div>
+<div class="page-wrap">
+  <div class="alert-banner">
+    <span style="font-size:1.1rem">⚠️</span>
+    <div class="alert-text"><strong>Disclaimer:</strong> MediSense Pro is for informational purposes only. Always consult a licensed medical professional for diagnosis and treatment.</div>
+  </div>
+  <div class="sh">Quick Actions</div>
+  <div class="action-grid" style="margin-bottom:1.75rem;">
+    <a href="/check" class="ac card" style="background:var(--ink);color:#fff;">
+      <div class="ac-icon" style="background:rgba(255,255,255,.1);">🩺</div>
+      <div class="ac-title" style="color:#fff;">Check Symptoms</div>
+      <div class="ac-desc" style="color:rgba(255,255,255,.5);">AI prediction + nearby doctors with call & WhatsApp</div>
+    </a>
+    <a href="/hospitals" class="ac card">
+      <div class="ac-icon" style="background:var(--teal3);">🏥</div>
+      <div class="ac-title">Find Hospitals</div>
+      <div class="ac-desc">Browse 200+ hospitals across 20 cities by type</div>
+    </a>
+    <a href="/doctors" class="ac card">
+      <div class="ac-icon" style="background:var(--blue3);">👨‍⚕️</div>
+      <div class="ac-title">Find Doctors</div>
+      <div class="ac-desc">Search specialists by city and department</div>
+    </a>
+    <a href="/encyclopedia" class="ac card">
+      <div class="ac-icon" style="background:var(--purple3);">📖</div>
+      <div class="ac-title">Disease Library</div>
+      <div class="ac-desc">100+ conditions with symptoms, diet and care info</div>
+    </a>
+    <a href="/reminder" class="ac card">
+      <div class="ac-icon" style="background:var(--amber3);">💊</div>
+      <div class="ac-title">Medicine Reminders</div>
+      <div class="ac-desc">Set daily alerts — browser notifications fire on time</div>
+    </a>
+    <a href="/vitals" class="ac card">
+      <div class="ac-icon" style="background:var(--green3);">📊</div>
+      <div class="ac-title">Vitals Tracker</div>
+      <div class="ac-desc">BMI, blood pressure and sugar trends with charts</div>
+    </a>
+  </div>
+  <div class="g2" style="gap:1.25rem;margin-bottom:1.75rem;">
+    <div>
+      <div class="sh">Recent Checks</div>
+      {% if history %}
+        {% for h in history[:8] %}
+        <div class="hist-row">
+          <div class="hist-icon">{{ h.emoji }}</div>
+          <div class="hist-info">
+            <div class="hist-title">{{ h.disease }}</div>
+            <div class="hist-sub">{{ h.patient or 'Unknown' }} · {{ h.cat }}</div>
+          </div>
+          <span style="font-size:.72rem;color:var(--ink3);white-space:nowrap;">📍 {{ h.city or '—' }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align:center;padding:1.5rem;color:var(--ink3);font-size:.85rem;">No checks yet. <a href="/check" style="color:var(--red);">Run your first →</a></div>
+      {% endif %}
+    </div>
+    <div>
+      <div class="sh">Health Tips</div>
+      <div class="tip-grid">
+        <div class="tip-card"><strong>💧 Hydration</strong>Drink 8-10 glasses of water daily. Dehydration worsens nearly every condition.</div>
+        <div class="tip-card"><strong>🚶 30-Minute Walk</strong>Reduces risk of heart disease, diabetes, depression and cancer.</div>
+        <div class="tip-card"><strong>😴 Sleep 7-8 hrs</strong>Poor sleep links to hypertension, obesity and weakened immunity.</div>
+        <div class="tip-card"><strong>🥗 Eat the Rainbow</strong>Varied coloured vegetables ensure diverse vitamins and antioxidants.</div>
+        <div class="tip-card"><strong>🧘 Manage Stress</strong>Chronic stress raises cortisol — a driver of heart disease and diabetes.</div>
+        <div class="tip-card"><strong>🚭 No Smoking</strong>Smoking is linked to 14+ types of cancer and major cardiovascular disease.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sh">Emergency Contacts</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="tel:108" class="btn btn-sos">🚨 Ambulance — 108</a>
+    <a href="tel:102" class="btn btn-red">🤰 Pregnancy — 102</a>
+    <a href="tel:1800111545" class="btn btn-outline">🧠 Mental Health — 1800-111-545</a>
+    <a href="tel:104" class="btn btn-outline">📞 Health Helpline — 104</a>
+  </div>
+</div>
+{% endblock %}

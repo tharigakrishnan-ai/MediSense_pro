@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MediSense Pro — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0c0f14;--ink3:#718096;--cream:#f9f7f4;--red:#d63031;--red2:#ff7675;--teal2:#26a69a;--white:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--ink);min-height:100vh;display:flex;}
+.split{display:flex;width:100%;min-height:100vh;}
+.left{flex:1;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;position:relative;overflow:hidden;}
+.left::before{content:'';position:absolute;top:-80px;left:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(214,48,49,.2) 0%,transparent 70%);}
+.brand{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;color:#fff;margin-bottom:.6rem;position:relative;z-index:1;letter-spacing:-.5px;}
+.brand span{color:#ff7675;}
+.brand-sup{font-size:.65rem;font-weight:500;font-family:'Outfit',sans-serif;color:#ff7675;margin-left:4px;vertical-align:super;}
+.brand-sub{color:rgba(255,255,255,.3);font-size:.83rem;max-width:280px;line-height:1.7;text-align:center;position:relative;z-index:1;}
+.feat-list{margin-top:2rem;display:flex;flex-direction:column;gap:.55rem;position:relative;z-index:1;}
+.fi{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(255,255,255,.45);}
+.fd{width:6px;height:6px;border-radius:50%;background:var(--red2);flex-shrink:0;}
+.right{width:460px;background:var(--cream);display:flex;align-items:center;justify-content:center;padding:3rem 2.75rem;}
+.form-box{width:100%;}
+.form-box h2{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:700;color:var(--ink);margin-bottom:.25rem;}
+.form-box p{font-size:.82rem;color:var(--ink3);margin-bottom:1.75rem;}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:.9rem;}
+.field label{font-size:.65rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;}
+.field input{height:46px;border:1.5px solid #e2ddd6;border-radius:10px;padding:0 14px;font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--ink);background:var(--white);outline:none;transition:border-color .2s,box-shadow .2s;}
+.field input:focus{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(38,166,154,.1);}
+.error{background:#fff0ef;border:1px solid rgba(214,48,49,.3);border-radius:8px;padding:.65rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:.9rem;}
+.btn-auth{width:100%;height:50px;background:var(--ink);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:background .2s;}
+.btn-auth:hover{background:var(--red);}
+.alt{text-align:center;margin-top:1rem;font-size:.8rem;color:var(--ink3);}
+.alt a{color:var(--red);text-decoration:none;font-weight:600;}
+@media(max-width:700px){.left{display:none;}.right{width:100%;}}
+</style></head><body>
+<div class="split">
+  <div class="left">
+    <div class="brand">Medi<span>Sense</span><span class="brand-sup">Pro</span></div>
+    <div class="brand-sub">India's most comprehensive AI health platform</div>
+    <div class="feat-list">
+      <div class="fi"><div class="fd"></div><span>100+ diseases, 20 cities, 1000+ doctors</span></div>
+      <div class="fi"><div class="fd"></div><span>Free-text symptom search + body map</span></div>
+      <div class="fi"><div class="fd"></div><span>Direct call, WhatsApp &amp; Google Maps</span></div>
+      <div class="fi"><div class="fd"></div><span>Medicine reminders with notifications</span></div>
+      <div class="fi"><div class="fd"></div><span>BMI, BP, sugar &amp; heart rate tracker</span></div>
+      <div class="fi"><div class="fd"></div><span>Complete disease library with diet &amp; care</span></div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="form-box">
+      <h2>Welcome back</h2>
+      <p>Sign in to your health dashboard</p>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form action="/login" method="post">
+        <div class="field"><label>Username</label><input type="text" name="username" placeholder="Enter username" required autofocus></div>
+        <div class="field"><label>Password</label><input type="password" name="password" placeholder="Enter password" required></div>
+        <button type="submit" class="btn-auth">Sign In →</button>
+      </form>
+      <div class="alt">No account? <a href="/signup">Create one free</a></div>
+    </div>
+  </div>
+</div>
+</body></html>

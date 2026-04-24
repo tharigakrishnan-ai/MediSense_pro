@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MediSense Pro — Sign Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0c0f14;--ink3:#718096;--cream:#f9f7f4;--red:#d63031;--teal2:#26a69a;--white:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--ink);min-height:100vh;display:flex;}
+.split{display:flex;width:100%;min-height:100vh;}
+.left{flex:1;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;position:relative;overflow:hidden;}
+.left::before{content:'';position:absolute;top:-80px;left:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(214,48,49,.2) 0%,transparent 70%);}
+.brand{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;color:#fff;margin-bottom:.6rem;position:relative;z-index:1;}
+.brand span{color:#ff7675;}
+.brand-sub{color:rgba(255,255,255,.3);font-size:.83rem;max-width:280px;line-height:1.7;text-align:center;position:relative;z-index:1;}
+.right{width:460px;background:var(--cream);display:flex;align-items:center;justify-content:center;padding:3rem 2.75rem;}
+.form-box{width:100%;}
+.form-box h2{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:700;color:var(--ink);margin-bottom:.25rem;}
+.form-box p{font-size:.82rem;color:var(--ink3);margin-bottom:1.75rem;}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:.9rem;}
+.field label{font-size:.65rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;}
+.field input{height:46px;border:1.5px solid #e2ddd6;border-radius:10px;padding:0 14px;font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--ink);background:var(--white);outline:none;transition:border-color .2s,box-shadow .2s;}
+.field input:focus{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(38,166,154,.1);}
+.error{background:#fff0ef;border:1px solid rgba(214,48,49,.3);border-radius:8px;padding:.65rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:.9rem;}
+.btn-auth{width:100%;height:50px;background:var(--red);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:background .2s;}
+.btn-auth:hover{background:#b71c1c;}
+.alt{text-align:center;margin-top:1rem;font-size:.8rem;color:var(--ink3);}
+.alt a{color:var(--red);text-decoration:none;font-weight:600;}
+@media(max-width:700px){.left{display:none;}.right{width:100%;}}
+</style></head><body>
+<div class="split">
+  <div class="left">
+    <div class="brand">Medi<span>Sense</span></div>
+    <div class="brand-sub">Your free AI-powered health companion for every Indian city</div>
+  </div>
+  <div class="right">
+    <div class="form-box">
+      <h2>Create account</h2>
+      <p>Start your free health journey today</p>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form action="/signup" method="post">
+        <div class="field"><label>Username</label><input type="text" name="username" placeholder="Choose a username" required autofocus></div>
+        <div class="field"><label>Password</label><input type="password" name="password" placeholder="Create a strong password" required></div>
+        <button type="submit" class="btn-auth">Create Account →</button>
+      </form>
+      <div class="alt">Already registered? <a href="/login">Sign in</a></div>
+    </div>
+  </div>
+</div>
+</body></html>

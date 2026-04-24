@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}MediSense Pro — Disease Library{% endblock %}
+{% block head %}
+<style>
+.page-hero{background:var(--ink);padding:1.75rem 1.5rem 1.5rem;}.ph{max-width:1100px;margin:0 auto;}
+.ph-title{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:.25rem;}
+.ph-sub{font-size:.83rem;color:rgba(255,255,255,.4);}
+.filter-bar{background:var(--surface);border-radius:var(--radius);border:1px solid rgba(0,0,0,.05);padding:1rem 1.25rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.25rem;box-shadow:var(--shadow);}
+.fb{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px;}
+.fb label{font-size:.63rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;}
+.fb input,.fb select{height:40px;border:1.5px solid #e2ddd6;border-radius:8px;padding:0 10px;font-family:'Outfit',sans-serif;font-size:.85rem;color:var(--ink);background:var(--surface);outline:none;-webkit-appearance:none;appearance:none;}
+.fb input:focus,.fb select:focus{border-color:var(--teal2);}
+.dis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;}
+.dc{background:var(--surface);border-radius:var(--radius);border:1px solid rgba(0,0,0,.05);box-shadow:var(--shadow);padding:1.1rem 1.2rem;transition:transform .15s;}
+.dc:hover{transform:translateY(-1px);}
+.dc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.6rem;}
+.dc-name{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;color:var(--ink);line-height:1.3;}
+.dc-emo{font-size:1.1rem;}
+.dc-row{display:flex;gap:6px;margin-bottom:.3rem;font-size:.74rem;color:var(--ink2);}
+.dc-row label{font-weight:700;color:var(--ink3);min-width:65px;flex-shrink:0;font-size:.65rem;text-transform:uppercase;letter-spacing:.4px;margin-top:1px;}
+.dc-syms{display:flex;flex-wrap:wrap;gap:4px;margin-top:.5rem;}
+.ds{background:var(--surface2);border-radius:6px;padding:2px 6px;font-size:.67rem;color:var(--ink3);}
+.sev-High{color:var(--red);font-weight:700;}
+.sev-Medium{color:var(--amber);font-weight:700;}
+.sev-Low{color:var(--teal);font-weight:700;}
+.result-info{font-size:.78rem;color:var(--ink3);margin-bottom:1rem;}
+</style>
+{% endblock %}
+{% block body %}
+<div class="page-hero"><div class="ph">
+  <div class="ph-title">📖 Disease Library</div>
+  <div class="ph-sub">100+ conditions with symptoms, medicines, diet and specialist information</div>
+</div></div>
+<div class="page-wrap">
+  <form method="get" action="/encyclopedia">
+    <div class="filter-bar">
+      <div class="fb"><label>Category</label>
+        <select name="cat">
+          <option value="">All Categories</option>
+          {% for c in cats %}<option value="{{ c }}"{% if c==cat %} selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="fb"><label>Search Disease / Symptom</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="e.g. dengue, joint pain...">
+      </div>
+      <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Search</button>
+    </div>
+  </form>
+  <div class="result-info">Showing <strong>{{ diseases|length }}</strong> condition{% if diseases|length!=1 %}s{% endif %}</div>
+  <div class="dis-grid">
+    {% for name, info in diseases.items() %}
+    <div class="dc">
+      <div class="dc-head">
+        <div class="dc-name">{{ name }}</div>
+        <div class="dc-emo">{{ info.emoji }}</div>
+      </div>
+      <div class="dc-row"><label>Severity</label><span class="sev-{{ info.severity }}">{{ info.severity }}</span></div>
+      <div class="dc-row"><label>Specialist</label>{{ info.specialist }}</div>
+      <div class="dc-row"><label>Medicine</label>{{ info.medicine[:60] }}{% if info.medicine|length > 60 %}…{% endif %}</div>
+      <div class="dc-row"><label>Diet</label>{{ info.diet[:55] }}{% if info.diet|length > 55 %}…{% endif %}</div>
+      <div class="dc-syms">
+        {% for s in info.get('symptoms',[])[:5] %}<span class="ds">{{ s }}</span>{% endfor %}
+        {% if info.get('symptoms',[])|length > 5 %}<span class="ds">+{{ info.get('symptoms',[])|length - 5 }} more</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

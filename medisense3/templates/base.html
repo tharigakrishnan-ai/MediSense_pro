@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}MediSense Pro{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f9f7f4;--surface:#ffffff;--surface2:#f2efe9;--ink:#0c0f14;--ink2:#2d3748;--ink3:#718096;
+  --red:#d63031;--red2:#ff7675;--red3:#fff0ef;
+  --teal:#00897b;--teal2:#26a69a;--teal3:#e0f2f1;
+  --amber:#e65100;--amber3:#fff3e0;
+  --blue:#1565c0;--blue3:#e3f2fd;
+  --green:#2e7d32;--green3:#e8f5e9;
+  --purple:#6a1b9a;--purple3:#f3e5f5;
+  --radius:14px;--shadow:0 2px 20px rgba(12,15,20,.07);--shadow2:0 8px 40px rgba(12,15,20,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--surface2)}::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:3px}
+
+/* NAV */
+.nav{background:var(--ink);height:58px;display:flex;align-items:center;padding:0 1.5rem;gap:1.25rem;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(255,255,255,.05);}
+.nav-logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:#fff;margin-right:auto;letter-spacing:-.3px;}
+.nav-logo span{color:#ff7675;}
+.nav a{color:rgba(255,255,255,.55);font-size:.8rem;font-weight:500;padding:5px 10px;border-radius:8px;transition:all .15s;white-space:nowrap;}
+.nav a:hover,.nav a.active{color:#fff;background:rgba(255,255,255,.08);}
+.nav-cta{background:var(--red)!important;color:#fff!important;padding:6px 14px!important;border-radius:20px!important;}
+.nav-mob{display:none;}
+
+/* SHARED */
+.page-wrap{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 4rem;}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.04);}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;letter-spacing:.3px;text-transform:uppercase;}
+.pill-red{background:var(--red3);color:var(--red);}
+.pill-green{background:var(--green3);color:var(--green);}
+.pill-amber{background:var(--amber3);color:var(--amber);}
+.pill-blue{background:var(--blue3);color:var(--blue);}
+.pill-teal{background:var(--teal3);color:var(--teal);}
+.pill-purple{background:var(--purple3);color:var(--purple);}
+.btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 18px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.87rem;font-weight:600;cursor:pointer;border:none;transition:all .18s;text-decoration:none;}
+.btn-primary{background:var(--ink);color:#fff;}.btn-primary:hover{background:var(--red);}
+.btn-teal{background:var(--teal2);color:#fff;}.btn-teal:hover{background:var(--teal);}
+.btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#b71c1c;}
+.btn-outline{background:transparent;color:var(--ink2);border:1.5px solid rgba(0,0,0,.12);}.btn-outline:hover{border-color:var(--ink);}
+.btn-green{background:var(--teal);color:#fff;}.btn-green:hover{background:#00695c;}
+.btn-wa{background:#25d366;color:#fff;}.btn-wa:hover{background:#128c7e;}
+.btn-sm{height:34px;padding:0 12px;font-size:.78rem;}
+.btn-sos{background:#c62828;color:#fff;font-weight:700;animation:pulse 2s infinite;}.btn-sos:hover{background:#b71c1c;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.4);}50%{box-shadow:0 0 0 8px rgba(198,40,40,0);}}
+
+/* FORM */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:.68rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;}
+.field input,.field select,.field textarea{height:42px;border:1.5px solid #e2ddd6;border-radius:9px;padding:0 12px;font-family:'Outfit',sans-serif;font-size:.87rem;color:var(--ink);background:var(--surface);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(38,166,154,.1);}
+.field textarea{height:80px;padding:10px 12px;resize:vertical;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem;}
+
+/* SECTION HEADER */
+.sh{font-size:.68rem;font-weight:700;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:8px;}
+.sh::after{content:'';flex:1;height:1px;background:#e8e2d8;}
+
+@media(max-width:720px){
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .nav a:not(.nav-cta):not(.nav-logo){display:none;}
+  .nav-mob{display:block;}
+  .page-wrap{padding:1rem .85rem 3rem;}
+}
+</style>
+{% block head %}{% endblock %}
+</head><body>
+<nav class="nav">
+  <div class="nav-logo">Medi<span>Sense</span> <sup style="font-size:.6rem;color:#ff7675;font-family:'Outfit',sans-serif;font-weight:500;">Pro</sup></div>
+  <a href="/" {% if request.path=='/' %}class="active"{% endif %}>Dashboard</a>
+  <a href="/check" {% if request.path=='/check' %}class="active"{% endif %}>Check</a>
+  <a href="/hospitals" {% if request.path=='/hospitals' %}class="active"{% endif %}>Hospitals</a>
+  <a href="/doctors" {% if request.path=='/doctors' %}class="active"{% endif %}>Doctors</a>
+  <a href="/encyclopedia" {% if request.path=='/encyclopedia' %}class="active"{% endif %}>Diseases</a>
+  <a href="/reminder">Reminders</a>
+  <a href="/vitals">Vitals</a>
+  <a href="/logout" class="nav-cta">Logout</a>
+</nav>
+{% block body %}{% endblock %}
+</body></html>

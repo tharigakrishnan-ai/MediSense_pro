@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}MediSense Pro — Hospitals{% endblock %}
+{% block head %}
+<style>
+.page-hero{background:var(--ink);padding:1.75rem 1.5rem 1.5rem;}
+.ph{max-width:1100px;margin:0 auto;}
+.ph-title{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:.25rem;}
+.ph-sub{font-size:.83rem;color:rgba(255,255,255,.4);}
+.filter-bar{background:var(--surface);border-radius:var(--radius);border:1px solid rgba(0,0,0,.05);padding:1rem 1.25rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.25rem;box-shadow:var(--shadow);}
+.fb{display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px;}
+.fb label{font-size:.63rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;}
+.fb input,.fb select{height:40px;border:1.5px solid #e2ddd6;border-radius:8px;padding:0 10px;font-family:'Outfit',sans-serif;font-size:.85rem;color:var(--ink);background:var(--surface);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s;}
+.fb input:focus,.fb select:focus{border-color:var(--teal2);}
+.result-info{font-size:.78rem;color:var(--ink3);margin-bottom:1rem;}
+.hosp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:13px;}
+.hcard{background:var(--surface);border-radius:var(--radius);border:1px solid rgba(0,0,0,.05);box-shadow:var(--shadow);overflow:hidden;transition:transform .18s,box-shadow .18s;}
+.hcard:hover{transform:translateY(-2px);box-shadow:var(--shadow2);}
+.hcard-top{background:var(--ink);padding:.85rem 1.1rem;position:relative;}
+.hcard-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;color:#fff;line-height:1.3;margin-bottom:.2rem;}
+.hcard-type{font-size:.68rem;color:rgba(255,255,255,.45);}
+.em-badge{position:absolute;top:.85rem;right:.85rem;background:#ef4444;color:#fff;border-radius:6px;font-size:.6rem;font-weight:700;padding:2px 6px;}
+.hcard-body{padding:.85rem 1.1rem;}
+.hrow{display:flex;gap:7px;margin-bottom:.4rem;font-size:.76rem;color:var(--ink2);align-items:flex-start;}
+.hrow:last-child{margin-bottom:0;}
+.hico{color:var(--ink3);flex-shrink:0;margin-top:1px;width:16px;}
+.hcard-badges{display:flex;gap:5px;flex-wrap:wrap;margin:.65rem 0;}
+.hb{padding:2px 7px;border-radius:7px;font-size:.62rem;font-weight:600;}
+.hb-em{background:#fee2e2;color:#991b1b;}
+.hb-gov{background:#dbeafe;color:#1e40af;}
+.hb-priv{background:#d1fae5;color:#065f46;}
+.hb-spec{background:var(--surface2);color:var(--ink3);}
+.hcard-acts{display:flex;gap:6px;padding:.7rem 1.1rem;border-top:1px solid #f0ece4;}
+.no-result{background:var(--surface);border-radius:var(--radius);padding:2.5rem;text-align:center;border:1px solid rgba(0,0,0,.05);}
+</style>
+{% endblock %}
+{% block body %}
+<div class="page-hero"><div class="ph">
+  <div class="ph-title">🏥 Hospital Finder</div>
+  <div class="ph-sub">Search 200+ hospitals across 20 cities — government, private and specialty</div>
+</div></div>
+<div class="page-wrap">
+  <form method="get" action="/hospitals">
+    <div class="filter-bar">
+      <div class="fb"><label>City</label>
+        <select name="city">{% for c in cities %}<option value="{{ c }}"{% if c==city %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+      </div>
+      <div class="fb"><label>Hospital Type</label>
+        <select name="type"><option value="">All Types</option>{% for t in htypes %}<option value="{{ t }}"{% if t==htype %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+      </div>
+      <div class="fb"><label>Search Name</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="e.g. Apollo, AIIMS...">
+      </div>
+      <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Search</button>
+    </div>
+  </form>
+  {% if hospitals %}
+  <div class="result-info">Showing <strong>{{ hospitals|length }}</strong> hospital{% if hospitals|length!=1 %}s{% endif %} in <strong>{{ city }}</strong>{% if htype %} · <strong>{{ htype }}</strong>{% endif %}</div>
+  <div class="hosp-grid">
+    {% for h in hospitals %}
+    <div class="hcard">
+      <div class="hcard-top">
+        <div class="hcard-name">{{ h.name }}</div>
+        <div class="hcard-type">{{ h.type }}</div>
+        {% if h.emergency %}<div class="em-badge">24/7 ER</div>{% endif %}
+      </div>
+      <div class="hcard-body">
+        <div class="hrow"><span class="hico">📍</span>{{ h.address }}</div>
+        <div class="hrow"><span class="hico">📞</span>{{ h.phone }}</div>
+        <div class="hrow"><span class="hico">🛏</span>{{ h.beds }} beds &nbsp;·&nbsp; ⭐ {{ h.rating }}</div>
+        <div class="hcard-badges">
+          {% if h.emergency %}<span class="hb hb-em">Emergency</span>{% endif %}
+          {% if 'Government' in h.type %}<span class="hb hb-gov">Govt</span>{% else %}<span class="hb hb-priv">Private</span>{% endif %}
+          <span class="hb hb-spec">{{ h.type }}</span>
+        </div>
+      </div>
+      <div class="hcard-acts">
+        <a href="tel:{{ h.phone }}" class="btn btn-teal btn-sm">📞 Call</a>
+        {% if h.get('whatsapp') %}<a href="https://wa.me/{{ h.whatsapp }}" target="_blank" class="btn btn-wa btn-sm">💬 WA</a>{% endif %}
+        <a href="https://maps.google.com/?q={{ h.name }}+{{ h.address }}" target="_blank" class="btn btn-outline btn-sm">🗺 Map</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-result"><p style="color:var(--ink3);font-size:.9rem;">No hospitals found. Try a different city or clear filters.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

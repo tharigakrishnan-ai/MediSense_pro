@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}MediSense Pro — Vitals Tracker{% endblock %}
+{% block head %}<style>
+.page-hero{background:var(--ink);padding:1.75rem 1.5rem 1.5rem;}.ph{max-width:1100px;margin:0 auto;}
+.ph-title{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:.25rem;}
+.ph-sub{font-size:.83rem;color:rgba(255,255,255,.4);}
+.vtabs{display:flex;gap:6px;margin-bottom:1.1rem;flex-wrap:wrap;}
+.vtab{padding:6px 16px;border-radius:20px;border:1.5px solid #e2ddd6;background:transparent;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;color:var(--ink3);transition:all .15s;}
+.vtab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.card-pad{padding:1.4rem;}
+.vscreen{display:none;}.vscreen.active{display:block;}
+.form-row{display:flex;gap:.85rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.85rem;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:1rem;}
+.stat{background:var(--surface2);border-radius:11px;padding:.8rem 1rem;}
+.stat-val{font-size:1.3rem;font-weight:700;font-family:'Syne',sans-serif;line-height:1;margin-bottom:.2rem;}
+.stat-label{font-size:.62rem;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.stat.good .stat-val{color:var(--teal);}.stat.warn .stat-val{color:var(--amber);}.stat.bad .stat-val{color:var(--red);}
+canvas{width:100%!important;max-height:220px;}
+.guide{font-size:.73rem;color:var(--ink3);line-height:1.7;margin-top:.75rem;background:var(--surface2);border-radius:9px;padding:.7rem 1rem;}
+.guide strong{color:var(--ink);}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% endblock %}
+{% block body %}
+<div class="page-hero"><div class="ph"><div class="ph-title">📊 Vitals Tracker</div><div class="ph-sub">Log BMI, blood pressure and blood sugar — track trends with live charts</div></div></div>
+<div class="page-wrap" style="max-width:860px;">
+  <div class="vtabs">
+    <button class="vtab active" onclick="sv('bmi',this)">⚖️ BMI</button>
+    <button class="vtab" onclick="sv('bp',this)">💉 Blood Pressure</button>
+    <button class="vtab" onclick="sv('sg',this)">🩸 Blood Sugar</button>
+    <button class="vtab" onclick="sv('hr',this)">💓 Heart Rate</button>
+  </div>
+  <!-- BMI -->
+  <div class="vscreen active" id="v_bmi">
+    <div class="card card-pad">
+      <div class="sh">Log BMI</div>
+      <div class="form-row">
+        <div class="field" style="flex:1;min-width:120px;"><label>Weight (kg)</label><input type="number" id="bmi_w" placeholder="72" step="0.1"></div>
+        <div class="field" style="flex:1;min-width:120px;"><label>Height (cm)</label><input type="number" id="bmi_h" placeholder="170" step="0.1"></div>
+        <div class="field" style="flex:1;min-width:110px;"><label>Date</label><input type="date" id="bmi_d"></div>
+        <button class="btn btn-primary" onclick="logBMI()" style="flex-shrink:0;">Log</button>
+      </div>
+      <div class="stat-row" id="bmi_stats"></div>
+      <div style="position:relative;height:220px;"><canvas id="bmiChart"></canvas></div>
+      <div class="guide"><strong>BMI Guide:</strong> &lt;18.5 = Underweight · 18.5–24.9 = Normal ✅ · 25–29.9 = Overweight · 30+ = Obese</div>
+    </div>
+  </div>
+  <!-- BP -->
+  <div class="vscreen" id="v_bp">
+    <div class="card card-pad">
+      <div class="sh">Log Blood Pressure</div>
+      <div class="form-row">
+        <div class="field" style="flex:1;min-width:110px;"><label>Systolic (mmHg)</label><input type="number" id="bp_s" placeholder="120"></div>
+        <div class="field" style="flex:1;min-width:110px;"><label>Diastolic (mmHg)</label><input type="number" id="bp_d" placeholder="80"></div>
+        <div class="field" style="flex:1;min-width:110px;"><label>Date</label><input type="date" id="bp_dt"></div>
+        <button class="btn btn-primary" onclick="logBP()" style="flex-shrink:0;">Log</button>
+      </div>
+      <div class="stat-row" id="bp_stats"></div>
+      <div style="position:relative;height:220px;"><canvas id="bpChart"></canvas></div>
+      <div class="guide"><strong>BP Guide:</strong> Normal = 120/80 · Elevated = 120-129/&lt;80 · High Stage 1 = 130-139 ⚠️ · Crisis = 180+ 🚨</div>
+    </div>
+  </div>
+  <!-- Sugar -->
+  <div class="vscreen" id="v_sg">
+    <div class="card card-pad">
+      <div class="sh">Log Blood Sugar</div>
+      <div class="form-row">
+        <div class="field" style="flex:1;min-width:120px;"><label>Glucose (mg/dL)</label><input type="number" id="sg_v" placeholder="95"></div>
+        <div class="field" style="flex:1;min-width:120px;"><label>Type</label><select id="sg_t" style="height:42px;border:1.5px solid #e2ddd6;border-radius:9px;padding:0 12px;font-family:'Outfit',sans-serif;font-size:.87rem;outline:none;"><option>Fasting</option><option>Post-meal</option><option>Random</option></select></div>
+        <div class="field" style="flex:1;min-width:110px;"><label>Date</label><input type="date" id="sg_d"></div>
+        <button class="btn btn-primary" onclick="logSugar()" style="flex-shrink:0;">Log</button>
+      </div>
+      <div class="stat-row" id="sg_stats"></div>
+      <div style="position:relative;height:220px;"><canvas id="sgChart"></canvas></div>
+      <div class="guide"><strong>Sugar Guide (Fasting):</strong> Normal = 70-99 ✅ · Pre-diabetic = 100-125 ⚠️ · Diabetic = 126+ 🚨</div>
+    </div>
+  </div>
+  <!-- Heart Rate -->
+  <div class="vscreen" id="v_hr">
+    <div class="card card-pad">
+      <div class="sh">Log Heart Rate</div>
+      <div class="form-row">
+        <div class="field" style="flex:1;min-width:120px;"><label>BPM</label><input type="number" id="hr_v" placeholder="72" min="30" max="220"></div>
+        <div class="field" style="flex:1;min-width:120px;"><label>Context</label><select id="hr_c" style="height:42px;border:1.5px solid #e2ddd6;border-radius:9px;padding:0 12px;font-family:'Outfit',sans-serif;font-size:.87rem;outline:none;"><option>Resting</option><option>After Exercise</option><option>Sleeping</option></select></div>
+        <div class="field" style="flex:1;min-width:110px;"><label>Date</label><input type="date" id="hr_d"></div>
+        <button class="btn btn-primary" onclick="logHR()" style="flex-shrink:0;">Log</button>
+      </div>
+      <div class="stat-row" id="hr_stats"></div>
+      <div style="position:relative;height:220px;"><canvas id="hrChart"></canvas></div>
+      <div class="guide"><strong>Heart Rate Guide (Resting):</strong> Athletic = 40-60 · Normal = 60-100 ✅ · Elevated = 100+ ⚠️</div>
+    </div>
+  </div>
+</div>
+<script>
+const today=new Date().toISOString().split('T')[0];
+['bmi_d','bp_dt','sg_d','hr_d'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
+let bmiD=JSON.parse(localStorage.getItem('ms3_bmi')||'[]');
+let bpD=JSON.parse(localStorage.getItem('ms3_bp')||'[]');
+let sgD=JSON.parse(localStorage.getItem('ms3_sg')||'[]');
+let hrD=JSON.parse(localStorage.getItem('ms3_hr')||'[]');
+let charts={};
+
+function sv(id,el){
+  document.querySelectorAll('.vscreen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.vtab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('v_'+id).classList.add('active');el.classList.add('active');
+}
+
+const CHART_OPTS={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12}}},scales:{y:{grid:{color:'rgba(0,0,0,.05)'}},x:{grid:{display:false}}}};
+
+function mkChart(id,labels,datasets){
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id),{type:'line',data:{labels,datasets},options:CHART_OPTS});
+}
+function ds(label,data,color){return{label,data,borderColor:color,backgroundColor:color+'22',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:color};}
+
+function renderBMI(){
+  const vals=bmiD.map(r=>r.v),labels=bmiD.map(r=>r.d);
+  const last=vals[vals.length-1]||null;
+  const cl=last?(last<18.5?'bad':last<25?'good':last<30?'warn':'bad'):'';
+  document.getElementById('bmi_stats').innerHTML=last?`<div class="stat ${cl}"><div class="stat-val">${last.toFixed(1)}</div><div class="stat-label">BMI</div></div><div class="stat ${cl}"><div class="stat-val">${last<18.5?'Under':last<25?'Normal':last<30?'Over':'Obese'}</div><div class="stat-label">Category</div></div>`:'';
+  mkChart('bmiChart',labels,[ds('BMI',vals,'#d63031')]);
+}
+function logBMI(){
+  const w=parseFloat(document.getElementById('bmi_w').value),h=parseFloat(document.getElementById('bmi_h').value)/100,d=document.getElementById('bmi_d').value;
+  if(!w||!h){alert('Enter weight and height');return;}
+  bmiD.push({d,v:+(w/(h*h)).toFixed(1)});localStorage.setItem('ms3_bmi',JSON.stringify(bmiD));renderBMI();
+}
+function renderBP(){
+  const labels=bpD.map(r=>r.d);const last=bpD[bpD.length-1]||null;
+  const cl=last?(last.s<130?'good':last.s<140?'warn':'bad'):'';
+  document.getElementById('bp_stats').innerHTML=last?`<div class="stat ${cl}"><div class="stat-val">${last.s}/${last.d}</div><div class="stat-label">BP (mmHg)</div></div>`:'';
+  mkChart('bpChart',labels,[ds('Systolic',bpD.map(r=>r.s),'#d63031'),ds('Diastolic',bpD.map(r=>r.d),'#1565c0')]);
+}
+function logBP(){
+  const s=+document.getElementById('bp_s').value,d=+document.getElementById('bp_d').value,dt=document.getElementById('bp_dt').value;
+  if(!s||!d){alert('Enter both readings');return;}
+  bpD.push({d:dt,s,d});localStorage.setItem('ms3_bp',JSON.stringify(bpD));renderBP();
+}
+function renderSugar(){
+  const vals=sgD.map(r=>r.v),labels=sgD.map(r=>r.d);const last=vals[vals.length-1]||null;
+  const cl=last?(last<100?'good':last<126?'warn':'bad'):'';
+  document.getElementById('sg_stats').innerHTML=last?`<div class="stat ${cl}"><div class="stat-val">${last}</div><div class="stat-label">mg/dL</div></div>`:'';
+  mkChart('sgChart',labels,[ds('Blood Sugar',vals,'#f59e0b')]);
+}
+function logSugar(){
+  const v=+document.getElementById('sg_v').value,d=document.getElementById('sg_d').value;
+  if(!v){alert('Enter glucose value');return;}
+  sgD.push({d,v});localStorage.setItem('ms3_sg',JSON.stringify(sgD));renderSugar();
+}
+function renderHR(){
+  const vals=hrD.map(r=>r.v),labels=hrD.map(r=>r.d);const last=vals[vals.length-1]||null;
+  const cl=last?(last<60?'warn':last<100?'good':'bad'):'';
+  document.getElementById('hr_stats').innerHTML=last?`<div class="stat ${cl}"><div class="stat-val">${last}</div><div class="stat-label">BPM</div></div>`:'';
+  mkChart('hrChart',labels,[ds('Heart Rate',vals,'#9c27b0')]);
+}
+function logHR(){
+  const v=+document.getElementById('hr_v').value,d=document.getElementById('hr_d').value;
+  if(!v){alert('Enter BPM');return;}
+  hrD.push({d,v});localStorage.setItem('ms3_hr',JSON.stringify(hrD));renderHR();
+}
+renderBMI();renderBP();renderSugar();renderHR();
+</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}MediSense Pro — Reminders{% endblock %}
+{% block head %}<style>
+.page-hero{background:var(--ink);padding:1.75rem 1.5rem 1.5rem;}.ph{max-width:1100px;margin:0 auto;}
+.ph-title{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:.25rem;}
+.ph-sub{font-size:.83rem;color:rgba(255,255,255,.4);}
+.card-pad{padding:1.4rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;}
+.rem-row{background:var(--surface2);border-radius:11px;padding:.75rem .95rem;display:flex;align-items:center;gap:12px;margin-bottom:7px;border:1px solid rgba(0,0,0,.04);}
+.rem-icon{font-size:1.1rem;width:36px;height:36px;border-radius:9px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rem-info{flex:1;min-width:0;}
+.rem-name{font-size:.87rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rem-meta{font-size:.7rem;color:var(--ink3);margin-top:1px;}
+.rem-time{font-size:.8rem;font-weight:700;color:var(--teal);white-space:nowrap;}
+.btn-del{width:28px;height:28px;background:#fee2e2;border:none;border-radius:7px;cursor:pointer;color:var(--red);font-size:.85rem;display:flex;align-items:center;justify-content:center;}
+.empty-note{text-align:center;color:var(--ink3);font-size:.85rem;padding:1.5rem 0;}
+.notif-bar{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:.75rem 1rem;font-size:.8rem;color:#166534;margin-bottom:.85rem;display:none;align-items:center;gap:8px;}
+.notif-bar.show{display:flex;}
+@media(max-width:580px){.g3,.g2{grid-template-columns:1fr;}}
+</style>{% endblock %}
+{% block body %}
+<div class="page-hero"><div class="ph"><div class="ph-title">💊 Medicine Reminders</div><div class="ph-sub">Never miss a dose — browser notifications alert at scheduled times</div></div></div>
+<div class="page-wrap" style="max-width:800px;">
+  <div class="notif-bar" id="nb">✅ Reminder added! You'll be notified at the scheduled time.</div>
+  <div class="card card-pad" style="margin-bottom:1.1rem;">
+    <div class="sh">Add New Medicine</div>
+    <div class="g3" style="margin-bottom:.85rem;">
+      <div class="field"><label>Medicine Name</label><input type="text" id="mn" placeholder="e.g. Metformin 500mg"></div>
+      <div class="field"><label>Dosage</label><input type="text" id="md" placeholder="e.g. 1 tablet"></div>
+      <div class="field"><label>Frequency</label>
+        <select id="mf"><option>Once daily</option><option>Twice daily</option><option>Three times daily</option><option>Every 8 hours</option><option>As needed</option></select>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:.85rem;">
+      <div class="field"><label>Reminder Time</label><input type="time" id="mt" value="08:00"></div>
+      <div class="field"><label>Instructions</label><input type="text" id="mi" placeholder="e.g. After meals"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addR()">➕ Add Reminder</button>
+  </div>
+  <div class="card card-pad">
+    <div class="sh">Active Reminders</div>
+    <div id="rList"><div class="empty-note">No reminders yet. Add one above.</div></div>
+  </div>
+</div>
+<script>
+const ICONS={'Once daily':'🌅','Twice daily':'☀️','Three times daily':'⏰','Every 8 hours':'🔄','As needed':'💊'};
+let reminders=JSON.parse(localStorage.getItem('ms3_rem')||'[]');
+function render(){
+  const el=document.getElementById('rList');
+  if(!reminders.length){el.innerHTML='<div class="empty-note">No reminders yet. Add one above.</div>';return;}
+  el.innerHTML=reminders.map((r,i)=>`<div class="rem-row"><div class="rem-icon">${ICONS[r.f]||'💊'}</div><div class="rem-info"><div class="rem-name">${r.n}</div><div class="rem-meta">${r.d}·${r.f}${r.i?' · '+r.i:''}</div></div><div class="rem-time">${r.t}</div><button class="btn-del" onclick="del(${i})">✕</button></div>`).join('');
+}
+function addR(){
+  const n=document.getElementById('mn').value.trim();
+  if(!n){alert('Enter medicine name');return;}
+  const r={n,d:document.getElementById('md').value||'1 tablet',f:document.getElementById('mf').value,t:document.getElementById('mt').value,i:document.getElementById('mi').value};
+  reminders.push(r);localStorage.setItem('ms3_rem',JSON.stringify(reminders));
+  document.getElementById('mn').value='';document.getElementById('md').value='';document.getElementById('mi').value='';
+  render();
+  const nb=document.getElementById('nb');nb.classList.add('show');setTimeout(()=>nb.classList.remove('show'),3000);
+  schedNotif(r);
+}
+function del(i){reminders.splice(i,1);localStorage.setItem('ms3_rem',JSON.stringify(reminders));render();}
+function schedNotif(r){
+  if(!('Notification' in window))return;
+  Notification.requestPermission().then(p=>{
+    if(p!=='granted')return;
+    const[h,m]=r.t.split(':');const now=new Date();const t=new Date();t.setHours(+h,+m,0,0);
+    if(t<now)t.setDate(t.getDate()+1);
+    setTimeout(()=>new Notification('💊 Medicine Reminder',{body:`Time for ${r.n} — ${r.d}`,}),t-now);
+  });
+}
+render();
+if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+</script>
+{% endblock %}
